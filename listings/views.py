@@ -1,8 +1,8 @@
-from django.db.migrations import serializer
 from django.shortcuts import render
-
+from .filters import ListingFilter
+from django_filters.rest_framework import DjangoFilterBackend
 # Create your views here.
-from rest_framework import viewsets, permissions
+from rest_framework import viewsets, permissions, generics, filters
 from .models import Category, Listing, ListingImage
 from .serializers import CategorySerializer, ListingSerializer, ListingImageSerializer
 
@@ -22,6 +22,9 @@ class ListingViewSet(viewsets.ModelViewSet):
     queryset = Listing.objects.all()
     serializer_class= ListingSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsSellerOrReadOnly]
+    filterset_class = ListingFilter
+    search_fields = ['title', 'description']
+    ordering_fields = ['price', 'created_at']
 
     def perform_create(self, serializer):
         serializer.save(seller=self.request.user)
